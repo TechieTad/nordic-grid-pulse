@@ -14,14 +14,16 @@ create table if not exists public.energy_records (
 
 alter table public.energy_records enable row level security;
 
+drop policy if exists "Allow public read access" on public.energy_records;
+
 create policy "Allow public read access"
 on public.energy_records
 for select
 using (true);
 
--- Note: no write policy. The pipeline writes with the service_role key,
--- which bypasses RLS, so anonymous users can read but not modify.
-git 
+-- Note: no write policy. The pipeline writes with the secret key
+-- (sb_secret_...), which bypasses RLS, so anonymous users can read
+-- but not modify.
 
 -- ---------------------------------------------------------------------------
 -- pipeline_runs
@@ -40,6 +42,8 @@ create table if not exists public.pipeline_runs (
 );
 
 alter table public.pipeline_runs enable row level security;
+
+drop policy if exists "Allow public read access to pipeline_runs" on public.pipeline_runs;
 
 create policy "Allow public read access to pipeline_runs"
   on public.pipeline_runs
